@@ -9,7 +9,7 @@ services:
   - type: web
     name: loan-ledger-api
     runtime: docker
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./api.Dockerfile
     plan: free
     healthCheckPath: /health
     envVars:

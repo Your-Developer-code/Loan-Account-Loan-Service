@@ -17,6 +17,12 @@ docker compose exec api npm run db:seed
 docker compose exec api npm run replay
 ```
 
+To reset the database volume for a fresh seed and replay run:
+
+```bash
+docker compose down -v && docker compose up --build -d
+```
+
 ## Local Development & Tests
 
 1. Copy `.env.example` to `.env` and ensure PostgreSQL is running (`docker compose up -d db`).

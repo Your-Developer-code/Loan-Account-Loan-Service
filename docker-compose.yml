@@ -18,7 +18,9 @@ services:
       retries: 10
 
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: api.Dockerfile
     container_name: loan_ledger_api
     depends_on:
       db:

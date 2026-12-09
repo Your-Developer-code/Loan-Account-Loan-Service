@@ -359,6 +359,23 @@ async function seedDatabase({
     }
   }
 
+  if (
+    existingLoansRes.rows[0].cnt >= loanCount &&
+    fs.existsSync(eventsPath) &&
+    process.env.FORCE_REGEN_EVENTS !== '1'
+  ) {
+    const existingEvents = JSON.parse(fs.readFileSync(eventsPath, 'utf8'));
+    return {
+      borrowers_count: borrowers.length,
+      products_count: products.length,
+      disbursed_loans_count: disbursedLoans.length,
+      undisbursed_loans_count: undisbursedLoanIds.length,
+      events_count: existingEvents.length,
+      events_path: eventsPath,
+      note: 'Already seeded; reused existing events.json (reset DB volume for a fresh run).',
+    };
+  }
+
   const events = generateSyntheticEvents({
     disbursedLoans,
     undisbursedLoanIds,
