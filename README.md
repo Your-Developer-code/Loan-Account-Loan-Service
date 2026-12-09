@@ -1,11 +1,56 @@
-<div align="center">
+# Loan Account & Ledger Service
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A double-entry loan account, schedule, repayment, and overdue accrual service built with Node.js 20, Express, and PostgreSQL 16 (`pg`, no ORM).
 
-  <h1>Built with AI Studio</h2>
+## Quick Start (Docker Compose)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Start PostgreSQL 16 (`loan_ledger` + `loan_ledger_test`) and the Node API service:
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+```bash
+docker compose up --build -d
+```
 
-</div>
+Seed synthetic data (3 users, 3 loan products, 220 borrowers, 300 loans, and 5,000 events) and run the 5,000-event replay:
+
+```bash
+docker compose exec api npm run db:seed
+docker compose exec api npm run replay
+```
+
+## Local Development & Tests
+
+1. Copy `.env.example` to `.env` and ensure PostgreSQL is running (`docker compose up -d db`).
+2. Install dependencies and migrate both databases:
+
+```bash
+npm install
+npm run db:migrate
+NODE_ENV=test npm run db:migrate
+```
+
+3. Run all automated Jest & Supertest suites:
+
+```bash
+npm test
+```
+
+4. Run the API server locally:
+
+```bash
+npm start
+```
+
+## Seeded Demo Credentials
+
+| Username | Role | Password |
+| --- | --- | --- |
+| `officer1` | `loan_officer` | `demo-pass-123` (or `SEED_DEFAULT_PASSWORD`) |
+| `manager1` | `manager` | `demo-pass-123` |
+| `auditor1` | `auditor` | `demo-pass-123` |
+
+## API & Documentation
+
+- OpenAPI 3.0 spec: `openapi.yaml` (also served at `GET /openapi.yaml`)
+- Postman collection: `postman_collection.json`
+- Technical write-up: `WRITEUP.md`
+- Cloud deployment: `render.yaml` (Render Blueprint for PostgreSQL 16 + Docker web service)
