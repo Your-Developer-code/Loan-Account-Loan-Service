@@ -1,0 +1,317 @@
+{
+  "info": {
+    "name": "Loan Account & Ledger Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end collection for Loan Account & Ledger Service. Run requests 1-13 in order. Login requests (1-3) auto-save tokens to collection and environment variables via test scripts. Open Postman Console (Ctrl+Alt+C) to verify scripts are executing."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "officerToken", "value": "" },
+    { "key": "managerToken", "value": "" },
+    { "key": "auditorToken", "value": "" },
+    { "key": "borrowerId", "value": "" },
+    { "key": "productId", "value": "3" },
+    { "key": "loanId", "value": "" },
+    { "key": "idempotencyKey", "value": "postman-rep-001" }
+  ],
+  "item": [
+    {
+      "name": "1. Login Officer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "try {",
+              "  const json = pm.response.json();",
+              "  if (json && json.token) {",
+              "    pm.collectionVariables.set('officerToken', json.token);",
+              "    pm.environment.set('officerToken', json.token);",
+              "    console.log('[AUTO-SAVE] officerToken saved to collection + environment variables');",
+              "  } else if (json) {",
+              "    console.log('[WARN] No token in officer login response:', JSON.stringify(json));",
+              "  }",
+              "  pm.test('Officer login returns token', () => {",
+              "    pm.expect(json && json.token).to.not.be.undefined;",
+              "  });",
+              "} catch (e) {",
+              "  console.log('[ERROR] Failed to save officerToken:', e.message);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"officer1\",\n  \"password\": \"demo-pass-123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "2. Login Manager",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "try {",
+              "  const json = pm.response.json();",
+              "  if (json && json.token) {",
+              "    pm.collectionVariables.set('managerToken', json.token);",
+              "    pm.environment.set('managerToken', json.token);",
+              "    console.log('[AUTO-SAVE] managerToken saved to collection + environment variables');",
+              "  } else if (json) {",
+              "    console.log('[WARN] No token in manager login response:', JSON.stringify(json));",
+              "  }",
+              "  pm.test('Manager login returns token', () => {",
+              "    pm.expect(json && json.token).to.not.be.undefined;",
+              "  });",
+              "} catch (e) {",
+              "  console.log('[ERROR] Failed to save managerToken:', e.message);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"manager1\",\n  \"password\": \"demo-pass-123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "3. Login Auditor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "try {",
+              "  const json = pm.response.json();",
+              "  if (json && json.token) {",
+              "    pm.collectionVariables.set('auditorToken', json.token);",
+              "    pm.environment.set('auditorToken', json.token);",
+              "    console.log('[AUTO-SAVE] auditorToken saved to collection + environment variables');",
+              "  } else if (json) {",
+              "    console.log('[WARN] No token in auditor login response:', JSON.stringify(json));",
+              "  }",
+              "  pm.test('Auditor login returns token', () => {",
+              "    pm.expect(json && json.token).to.not.be.undefined;",
+              "  });",
+              "} catch (e) {",
+              "  console.log('[ERROR] Failed to save auditorToken:', e.message);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"auditor1\",\n  \"password\": \"demo-pass-123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "4. List Products",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{officerToken}}" }],
+        "url": "{{baseUrl}}/products"
+      }
+    },
+    {
+      "name": "5. Create Borrower",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "try {",
+              "  const json = pm.response.json();",
+              "  if (json && json.id) {",
+              "    pm.collectionVariables.set('borrowerId', json.id);",
+              "    pm.environment.set('borrowerId', json.id);",
+              "    console.log('[AUTO-SAVE] borrowerId saved:', json.id);",
+              "  } else if (json) {",
+              "    console.log('[WARN] No id in borrower response:', JSON.stringify(json));",
+              "  }",
+              "  pm.test('Create borrower returns id', () => {",
+              "    pm.expect(json && json.id).to.not.be.undefined;",
+              "  });",
+              "} catch (e) {",
+              "  console.log('[ERROR] Failed to save borrowerId:', e.message);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{officerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Devi\",\n  \"phone\": \"9876543210\",\n  \"village\": \"Rampur\",\n  \"group_id\": \"GRP-001\"\n}"
+        },
+        "url": "{{baseUrl}}/borrowers"
+      }
+    },
+    {
+      "name": "6. Create Loan",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "try {",
+              "  const json = pm.response.json();",
+              "  if (json && json.loan && json.loan.id) {",
+              "    pm.collectionVariables.set('loanId', json.loan.id);",
+              "    pm.environment.set('loanId', json.loan.id);",
+              "    console.log('[AUTO-SAVE] loanId saved:', json.loan.id);",
+              "  } else if (json) {",
+              "    console.log('[WARN] No loan.id in response:', JSON.stringify(json));",
+              "  }",
+              "  pm.test('Create loan returns loan.id', () => {",
+              "    pm.expect(json && json.loan && json.loan.id).to.not.be.undefined;",
+              "  });",
+              "} catch (e) {",
+              "  console.log('[ERROR] Failed to save loanId:', e.message);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{officerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"borrower_id\": \"{{borrowerId}}\",\n  \"product_id\": \"{{productId}}\",\n  \"principal\": \"12000.00\",\n  \"term_periods\": 6,\n  \"first_due_date\": \"2026-02-01\"\n}"
+        },
+        "url": "{{baseUrl}}/loans"
+      }
+    },
+    {
+      "name": "7. Disburse Loan (Manager)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"disbursed_on\": \"2026-01-01\"\n}"
+        },
+        "url": "{{baseUrl}}/loans/{{loanId}}/disburse"
+      }
+    },
+    {
+      "name": "8. View Schedule",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{officerToken}}" }],
+        "url": "{{baseUrl}}/loans/{{loanId}}/schedule"
+      }
+    },
+    {
+      "name": "9. Post Repayment (Idempotent)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "try {",
+              "  const json = pm.response.json();",
+              "  if (json && json.transaction_id) {",
+              "    console.log('[INFO] Repayment posted. Transaction ID:', json.transaction_id, '| out_of_order:', json.out_of_order);",
+              "  }",
+              "  pm.test('Repayment returns transaction_id', () => {",
+              "    pm.expect(json && json.transaction_id).to.not.be.undefined;",
+              "  });",
+              "} catch (e) {",
+              "  console.log('[ERROR] Repayment response log failed:', e.message);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{officerToken}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": \"2240.00\",\n  \"paid_at\": \"2026-02-01T10:30:00.000Z\"\n}"
+        },
+        "url": "{{baseUrl}}/loans/{{loanId}}/repayments"
+      }
+    },
+    {
+      "name": "10. View Loan Ledger",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{auditorToken}}" }],
+        "url": "{{baseUrl}}/loans/{{loanId}}/ledger"
+      }
+    },
+    {
+      "name": "11. Trigger Accrual Job (Manager)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"as_of_date\": \"2026-03-01\"\n}"
+        },
+        "url": "{{baseUrl}}/jobs/accrual"
+      }
+    },
+    {
+      "name": "12. Trial Balance",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{auditorToken}}" }],
+        "url": "{{baseUrl}}/ledger/trial-balance"
+      }
+    },
+    {
+      "name": "13. Audit Logs (Auditor)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{auditorToken}}" }],
+        "url": "{{baseUrl}}/audit-logs?limit=50"
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Loan Account & Ledger Service",
+  "description": "Double-entry loan account, schedule, idempotent repayment, accrual, and 5,000-event replay service on Node.js and PostgreSQL.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
