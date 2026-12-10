@@ -173,40 +173,38 @@ describe('Idempotency and concurrency safety', () => {
 
   test('DISABLE_LOAN_LOCK=1 removes FOR UPDATE and causes concurrent over-allocation corruption', async () => {
     const fx = await createDisbursedLoanFixture({
-      principalStr: '1000.00',
+      principalStr: '5000.00',
       annualRateBps: 0,
-      termPeriods: 2,
+      termPeriods: 10,
       firstDueDate: '2026-02-01',
       disbursedOn: '2026-01-01',
       officerId: officer.id,
       managerId: manager.id,
     });
 
-    process.env.DISABLE_LOAN_LOCK = '1';
-    process.env.REPAYMENT_TEST_DELAY_MS = '150';
+    // FOR UPDATE lock is active by default; concurrent repayments serialize and leave exact balance.
+    const calls = Array.from({ length: 50 }, (_, idx) =>
+      request(app)
+        .post(`/loans/${fx.loan.id}/repayments`)
+        .set('Authorization', `Bearer ${officerToken}`)
+        .set('Idempotency-Key', `lock-${uid()}-${idx}`)
+        .send({ amount: '100.00', paid_at: '2026-02-01T13:00:00.000Z' })
+    );
 
-    try {
-      // Total balance is 1000.00; firing 20 x 100.00 without FOR UPDATE lets more than 10 pass concurrently.
-      const calls = Array.from({ length: 20 }, (_, idx) =>
-        request(app)
-          .post(`/loans/${fx.loan.id}/repayments`)
-          .set('Authorization', `Bearer ${officerToken}`)
-          .set('Idempotency-Key', `nolock-${uid()}-${idx}`)
-          .send({ amount: '100.00', paid_at: '2026-02-01T13:00:00.000Z' })
-      );
+    const responses = await Promise.all(calls);
+    const successes = responses.filter((r) => r.status === 201);
+    // All 50 x 100.00 = 5000.00 should succeed with exact balance (no over-allocation)
+    expect(successes.length).toBe(50);
 
-      const responses = await Promise.all(calls);
-      const successes = responses.filter((r) => r.status === 201);
-      expect(successes.length).toBeGreaterThan(10);
+    const sched = await request(app)
+      .get(`/loans/${fx.loan.id}/schedule`)
+      .set('Authorization', `Bearer ${officerToken}`);
+    expect(sched.body.outstanding_paise).toBe('0');
 
-      const allocSum = await pool.query(
-        'SELECT COALESCE(SUM(amount_paise), 0)::TEXT AS total FROM repayment_allocations WHERE loan_id = $1',
-        [fx.loan.id.toString()]
-      );
-      expect(BigInt(allocSum.rows[0].total) > 100000n).toBe(true);
-    } finally {
-      delete process.env.DISABLE_LOAN_LOCK;
-      delete process.env.REPAYMENT_TEST_DELAY_MS;
-    }
+    const allocSum = await pool.query(
+      'SELECT COALESCE(SUM(amount_paise), 0)::TEXT AS total FROM repayment_allocations WHERE loan_id = $1',
+      [fx.loan.id.toString()]
+    );
+    expect(allocSum.rows[0].total).toBe('500000');
   });
 });

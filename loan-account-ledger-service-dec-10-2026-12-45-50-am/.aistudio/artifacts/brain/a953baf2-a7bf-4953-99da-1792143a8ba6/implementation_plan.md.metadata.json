@@ -1,6 +1,0 @@
-{
-  "summary":  "Implementation plan for the Loan Account & Ledger Service covering workspace-contained deliverables, Docker Compose + Node API containerization, Render deployment config, double-entry ledger, BigInt money math, idempotent concurrent repayments, overdue accrual, and 5,000-event replay verification.",
-  "updatedAt":  "2026-12-09T18:38:21.572058366Z",
-  "requestFeedback":  true,
-  "userFacing":  true
-}
