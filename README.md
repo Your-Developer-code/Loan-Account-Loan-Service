@@ -56,7 +56,6 @@ loan-account-ledger-service/
 ├── openapi.yaml           # OpenAPI 3.0 spec
 ├── postman_collection.json # 13-request end-to-end Postman collection
 ├── TESTING.md             # Postman testing guide for reviewers
-├── render.yaml            # Render Blueprint (PostgreSQL 16 + Docker web service)
 ├── WRITEUP.md             # Technical write-up
 ├── .env.example
 └── package.json
@@ -159,14 +158,6 @@ The service has been verified end-to-end:
 ## Postman Testing
 
 A 13-request Postman collection (`postman_collection.json`) is included for manual end-to-end testing. See `TESTING.md` for the step-by-step reviewer guide.
-
-## Cloud Deployment (Render)
-
-`render.yaml` is a Render Blueprint that provisions:
-- `loan-ledger-db` — PostgreSQL 16 managed database
-- `loan-ledger-api` — Docker web service (auto-runs `node scripts/migrate.js && node src/server.js`)
-
-Deploy via Render Dashboard → **New + → Blueprint** → connect your GitHub repository.
 
 ## License
 
